@@ -18,7 +18,7 @@ function Mebelkatalogi() {
         />
 
         <h2 className='text-2xl font-bold text-[#4A2112] mt-5'>
-          Laminat oshxona mebel
+          Oshxona mebel
         </h2>
 
         <p className='text-xl font-bold text-orange-700 mt-3'>
@@ -32,7 +32,6 @@ function Mebelkatalogi() {
 
           <div className='text-[#65402E] mt-3 space-y-2'>
             <p>• Turi: Laminat oshxona mebel</p>
-            <p>• Chuqurligi: 60 sm</p>
             <p>• Bo'yi: 210 sm</p>
             <p>• Uzunligi: 180 sm</p>
           </div>
@@ -70,7 +69,6 @@ function Mebelkatalogi() {
 
           <div className='text-[#65402E] mt-3 space-y-2'>
             <p>• Turi: 1 kishilik dars stoli</p>
-            <p>• Chuqurligi: 50 sm</p>
             <p>• Bo'yi: 140 sm</p>
             <p>• Uzunligi: 1 metr</p>
             <p>• Materiali: Laminat</p>
@@ -95,7 +93,7 @@ function Mebelkatalogi() {
         />
 
         <h2 className='text-2xl font-bold text-[#4A2112] mt-5'>
-          Akrel oshxona mebel
+          Oshxona mebel
         </h2>
 
         <p className='text-xl font-bold text-orange-700 mt-3'>
@@ -108,8 +106,7 @@ function Mebelkatalogi() {
           </h3>
 
           <div className='text-[#65402E] mt-3 space-y-2'>
-            <p>• Turi: Akrel oshxona mebel</p>
-            <p>• Chuqurligi: 60 sm</p>
+            <p>• Turi:Oshxona mebel</p>
             <p>• Bo'yi: 210 sm</p>
             <p>• Uzunligi: 120 sm</p>
             <p>• Materiali: Akrel</p>
@@ -134,7 +131,7 @@ function Mebelkatalogi() {
         />
 
         <h2 className='text-2xl font-bold text-[#4A2112] mt-5'>
-          Akrel oshxona mebel
+         Oshxona mebel
         </h2>
 
         <p className='text-xl font-bold text-orange-700 mt-3'>
@@ -147,8 +144,7 @@ function Mebelkatalogi() {
           </h3>
 
           <div className='text-[#65402E] mt-3 space-y-2'>
-            <p>• Turi: Akrel oshxona mebel</p>
-            <p>• Chuqurligi: 60 sm</p>
+            <p>• Turi:Oshxona mebel</p>
             <p>• Bo'yi: 210 sm</p>
             <p>• Uzunligi: 140 sm</p>
             <p>• Materiali: Akrel</p>
