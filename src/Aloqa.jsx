@@ -41,7 +41,10 @@ function Aloqa() {
               +998 99-016-88-06
             </h3>
 
-            <a href="tel:+998990168806" className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900'>
+            <a
+              href="tel:+998990168806"
+              className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900 transition'
+            >
               <FaPhone />
               Qo‘ng‘iroq qilish
               <FaArrowRight />
@@ -62,7 +65,10 @@ function Aloqa() {
               +998 77-769-94-96
             </h3>
 
-            <a href="tel:+998777699496" className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900'>
+            <a
+              href="tel:+998777699496"
+              className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900 transition'
+            >
               <FaBagShopping />
               Buyurtma berish
               <FaArrowRight />
@@ -104,11 +110,16 @@ function Aloqa() {
               Jaxongir mebellari
             </h3>
 
-            <div className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base'>
+            <a
+              href="https://t.me/Jahongir_8806"
+              target="_blank"
+              rel="noopener noreferrer"
+              className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900 transition'
+            >
               <FaPaperPlane />
               Bog‘lanish
               <FaArrowRight />
-            </div>
+            </a>
           </div>
 
         </div>
