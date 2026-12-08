@@ -34,7 +34,7 @@ function Aloqa() {
             </div>
 
             <h2 className='text-lg md:text-xl text-stone-700 mt-5 tracking-wider'>
-              BOSHLIQ
+              BOSHLIQ: JAXONGIR DO'STBEKOV
             </h2>
 
             <h3 className='text-xl md:text-2xl text-amber-950 mt-3'>
@@ -58,7 +58,7 @@ function Aloqa() {
             </div>
 
             <h2 className='text-lg md:text-xl text-stone-700 mt-5 tracking-wider'>
-              HAYDOVCHI
+              HAYDOVCHI: MARUF
             </h2>
 
             <h3 className='text-xl md:text-2xl text-amber-950 mt-3'>
