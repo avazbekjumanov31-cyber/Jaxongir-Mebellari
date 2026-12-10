@@ -12,12 +12,18 @@ function Mebelkatalogi() {
 
   // Rasm almashtirish
   const [activeImage, setActiveImage] = useState(0)
+  const [touchStartX, setTouchStartX] = useState(0)
+
+  // Rasmni kattalashtirish
+  const [isZoomed, setIsZoomed] = useState(false)
 
   const nextImage = () => {
+    if (galleryImages.length === 0) return
     setActiveImage((prev) => (prev + 1) % galleryImages.length)
   }
 
   const prevImage = () => {
+    if (galleryImages.length === 0) return
     setActiveImage((prev) =>
       (prev - 1 + galleryImages.length) % galleryImages.length
     )
@@ -25,13 +31,14 @@ function Mebelkatalogi() {
 
   return (
     <section className='min-h-screen bg-[#FFF4E9] py-10 px-5'>
+        
+        <h1 className='text-3xl font-bold text-[#4A2112]'>Mebel katalogi</h1>
 
+      {/* 1-KARTA */}
       <div className='max-w-sm mx-auto bg-white rounded-[25px] p-5 shadow-lg'>
 
-        {/* Rasmlar galereyasi */}
         <div className='grid grid-cols-[65px_minmax(0,1fr)] gap-3'>
 
-          {/* Chapdagi kichik rasmlar */}
           <div className='flex flex-col gap-3'>
             {galleryImages.map((image, index) => (
               <button
@@ -53,14 +60,16 @@ function Mebelkatalogi() {
             ))}
           </div>
 
-          {/* Katta rasm */}
           <div className='relative aspect-[4/5] bg-gray-100 rounded-2xl overflow-hidden'>
 
-            <img
-              src={galleryImages[activeImage]}
-              alt='Laminat oshxona mebeli'
-              className='w-full h-full object-contain p-2'
-            />
+            {galleryImages.length > 0 && (
+              <img
+                src={galleryImages[activeImage]}
+                alt='Laminat oshxona mebeli'
+                onClick={() => setIsZoomed(true)}
+                className='w-full h-full object-contain p-2 cursor-zoom-in'
+              />
+            )}
 
             <button
               type='button'
@@ -81,17 +90,14 @@ function Mebelkatalogi() {
           </div>
         </div>
 
-        {/* Mahsulot nomi */}
         <h2 className='text-2xl font-bold text-[#4A2112] mt-5'>
           Oshxona mebel
         </h2>
 
-        {/* Narxi */}
         <p className='text-xl font-bold text-orange-700 mt-3'>
           2 600 000 so'm
         </p>
 
-        {/* Ma'lumot */}
         <div className='mt-5'>
           <h3 className='text-xl font-bold text-[#4A2112]'>
             Ma'lumot
@@ -105,7 +111,6 @@ function Mebelkatalogi() {
           </div>
         </div>
 
-        {/* Buyurtma */}
         <a
           href="tel:+998990168806"
           className='w-full h-14 bg-[#542817] text-white text-lg rounded-2xl mt-6 hover:bg-[#713921] transition duration-300 flex items-center justify-center'
@@ -114,13 +119,13 @@ function Mebelkatalogi() {
         </a>
 
       </div>
-       
-       <div className='max-w-sm mx-auto bg-white rounded-[25px] p-5 shadow-lg'>
 
-        {/* Rasmlar galereyasi */}
+
+      {/* 2-KARTA */}
+      <div className='max-w-sm mx-auto bg-white rounded-[25px] p-5 shadow-lg mt-6'>
+
         <div className='grid grid-cols-[65px_minmax(0,1fr)] gap-3'>
 
-          {/* Chapdagi kichik rasmlar */}
           <div className='flex flex-col gap-3'>
             {galleryImages.map((image, index) => (
               <button
@@ -142,14 +147,16 @@ function Mebelkatalogi() {
             ))}
           </div>
 
-          {/* Katta rasm */}
           <div className='relative aspect-[4/5] bg-gray-100 rounded-2xl overflow-hidden'>
 
-            <img
-              src={galleryImages[activeImage]}
-              alt='Laminat oshxona mebeli'
-              className='w-full h-full object-contain p-2'
-            />
+            {galleryImages.length > 0 && (
+              <img
+                src={galleryImages[activeImage]}
+                alt='Laminat oshxona mebeli'
+                onClick={() => setIsZoomed(true)}
+                className='w-full h-full object-contain p-2 cursor-zoom-in'
+              />
+            )}
 
             <button
               type='button'
@@ -170,17 +177,14 @@ function Mebelkatalogi() {
           </div>
         </div>
 
-        {/* Mahsulot nomi */}
         <h2 className='text-2xl font-bold text-[#4A2112] mt-5'>
           Oshxona mebel
         </h2>
 
-        {/* Narxi */}
         <p className='text-xl font-bold text-orange-700 mt-3'>
           2 600 000 so'm
         </p>
 
-        {/* Ma'lumot */}
         <div className='mt-5'>
           <h3 className='text-xl font-bold text-[#4A2112]'>
             Ma'lumot
@@ -194,7 +198,6 @@ function Mebelkatalogi() {
           </div>
         </div>
 
-        {/* Buyurtma */}
         <a
           href="tel:+998990168806"
           className='w-full h-14 bg-[#542817] text-white text-lg rounded-2xl mt-6 hover:bg-[#713921] transition duration-300 flex items-center justify-center'
@@ -203,6 +206,86 @@ function Mebelkatalogi() {
         </a>
 
       </div>
+
+
+{/* KATTA RASM OYNASI */}
+{isZoomed && galleryImages.length > 0 && (
+  <div
+    onClick={() => setIsZoomed(false)}
+    className='fixed inset-0 z-[9999] bg-black/95 flex items-center justify-center overflow-hidden p-2'
+  >
+
+    {/* Yopish tugmasi */}
+    <button
+      type='button'
+      onClick={() => setIsZoomed(false)}
+      className='absolute top-4 right-5 text-white text-5xl z-50'
+    >
+      ×
+    </button>
+
+    {/* Oldingi rasm */}
+    <button
+      type='button'
+      onClick={(e) => {
+        e.stopPropagation()
+        prevImage()
+      }}
+      className='absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 bg-white/20 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 text-3xl z-50'
+    >
+      ‹
+    </button>
+
+    {/* Katta rasm */}
+    <img
+      src={galleryImages[activeImage]}
+      alt='Katta oshxona mebel rasmi'
+
+      onClick={(e) => e.stopPropagation()}
+
+      onTouchStart={(e) => {
+        setTouchStartX(e.touches[0].clientX)
+      }}
+
+      onTouchEnd={(e) => {
+        const touchEndX = e.changedTouches[0].clientX
+        const difference = touchStartX - touchEndX
+
+        if (Math.abs(difference) > 50) {
+          if (difference > 0) {
+            nextImage()
+          } else {
+            prevImage()
+          }
+        }
+      }}
+
+      className='max-w-[92vw] max-h-[85dvh] w-auto h-auto object-contain rounded-xl select-none'
+    />
+
+    {/* Keyingi rasm */}
+    <button
+      type='button'
+      onClick={(e) => {
+        e.stopPropagation()
+        nextImage()
+      }}
+      className='absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 bg-white/20 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 text-3xl z-50'
+    >
+      ›
+    </button>
+
+    {/* Rasm raqami */}
+    <div className='absolute bottom-5 text-white text-sm bg-white/20 px-4 py-2 rounded-full'>
+      {activeImage + 1} / {galleryImages.length}
+    </div>
+
+  </div>
+)}
+
+     
+
+
     </section>
   )
 }
