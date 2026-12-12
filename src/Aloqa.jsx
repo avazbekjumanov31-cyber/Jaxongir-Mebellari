@@ -1,5 +1,6 @@
 
 import React from 'react'
+import { Link } from 'react-router-dom'
 import {
   FaPhone,
   FaBagShopping,
@@ -13,6 +14,37 @@ function Aloqa() {
     <>
       <div className='bg-orange-100 font-bold py-10 min-h-screen'>
 
+        {/* ADMIN KARTASI */}
+        <div className='bg-white rounded-3xl shadow-lg p-7 max-w-3xl mx-auto mb-12 border border-orange-200'>
+
+          <div className='flex items-center gap-3 mb-4'>
+            <div className='bg-orange-100 p-4 rounded-2xl'>
+              <span className='text-3xl'>🔐</span>
+            </div>
+
+            <h2 className='text-2xl font-bold text-[#4A2112]'>
+              Admin panel
+            </h2>
+          </div>
+
+          <h3 className='text-xl font-bold text-[#4A2112] mb-2'>
+            Karta qo‘shish
+          </h3>
+
+          <p className='text-[#65402E] mb-5'>
+            Bu yerdan faqat Admin foydalana oladi.
+          </p>
+
+          <Link
+            to='/admin'
+            className='inline-block bg-[#542817] text-white px-7 py-3 rounded-xl font-semibold hover:bg-[#713921] transition'
+          >
+            Admin panelga kirish →
+          </Link>
+
+        </div>
+
+        {/* BIZ BILAN BOG'LANING */}
         <h1 className='bg-orange-300 w-fit mx-auto px-7 md:px-9 rounded-2xl h-10 flex items-center justify-center text-2xl md:text-3xl'>
           Biz bilan
         </h1>

@@ -8,6 +8,7 @@ import Navbar from './components/shared/Navbar'
 import Mebelkatalogi from './Mebelkatalogi'
 import Bizhaqimizda from './Bizhaqimizda'
 import Aloqa from './Aloqa'
+import Admin from './Admin'
 
 function App() {
   const [showTop, setShowTop] = useState(false)
@@ -27,10 +28,10 @@ function App() {
   return (
     <>
       <Routes>
+
         <Route path='/' element={
           <>
             <Navbar />
-            
 
             <section id="katalog">
               <Mebelkatalogi />
@@ -45,6 +46,10 @@ function App() {
             </section>
           </>
         } />
+
+        {/* Admin panel */}
+        <Route path='/admin' element={<Admin />} />
+
       </Routes>
 
       {showTop && (
