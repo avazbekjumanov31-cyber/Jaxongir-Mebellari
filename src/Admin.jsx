@@ -27,7 +27,11 @@ function Admin() {
 
   // Saqlangan mahsulotlar
   const [products, setProducts] = useState(() => {
-    return JSON.parse(localStorage.getItem('products') || '[]')
+    try {
+      return JSON.parse(localStorage.getItem('products') || '[]')
+    } catch {
+      return []
+    }
   })
 
   const [editingId, setEditingId] = useState(null)
@@ -48,6 +52,77 @@ function Admin() {
 
   }
 
+  // Rasmni kichraytirish
+  const compressImage = (file) => {
+
+    return new Promise((resolve, reject) => {
+
+      const reader = new FileReader()
+
+      reader.onload = (event) => {
+
+        const img = new Image()
+
+        img.onload = () => {
+
+          const canvas = document.createElement('canvas')
+
+          const maxSize = 1000
+
+          let width = img.width
+          let height = img.height
+
+          if (width > height && width > maxSize) {
+
+            height = (height * maxSize) / width
+            width = maxSize
+
+          } else if (height > maxSize) {
+
+            width = (width * maxSize) / height
+            height = maxSize
+
+          }
+
+          canvas.width = width
+          canvas.height = height
+
+          const ctx = canvas.getContext('2d')
+
+          if (!ctx) {
+            reject(new Error("Canvas ishlamadi"))
+            return
+          }
+
+          ctx.drawImage(img, 0, 0, width, height)
+
+          const compressedImage = canvas.toDataURL(
+            'image/jpeg',
+            0.65
+          )
+
+          resolve(compressedImage)
+
+        }
+
+        img.onerror = () => {
+          reject(new Error("Rasm ochilmadi"))
+        }
+
+        img.src = event.target.result
+
+      }
+
+      reader.onerror = () => {
+        reject(new Error("Rasm o'qilmadi"))
+      }
+
+      reader.readAsDataURL(file)
+
+    })
+
+  }
+
   // Rasmlarni tanlash — maksimal 5 ta
   const handleImages = async (e) => {
 
@@ -58,54 +133,46 @@ function Admin() {
     const remaining = 5 - images.length
 
     if (remaining <= 0) {
+
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       e.target.value = ''
       return
+
     }
 
-    // Faqat rasm fayllarini olish
     const imageFiles = files.filter((file) =>
       file.type.startsWith('image/')
     )
 
     if (imageFiles.length === 0) {
+
       alert("Iltimos, faqat rasm fayllarini tanlang!")
       e.target.value = ''
       return
+
     }
 
     if (imageFiles.length > remaining) {
+
       alert(`Faqat yana ${remaining} ta rasm qo'shishingiz mumkin!`)
+
     }
 
     const selectedFiles = imageFiles.slice(0, remaining)
-
-    const readFile = (file) => {
-      return new Promise((resolve, reject) => {
-
-        const reader = new FileReader()
-
-        reader.onload = () => resolve(reader.result)
-        reader.onerror = () => reject(new Error("Rasm o'qilmadi"))
-
-        reader.readAsDataURL(file)
-
-      })
-    }
 
     try {
 
       setIsReadingImages(true)
 
       const newImages = await Promise.all(
-        selectedFiles.map((file) => readFile(file))
+        selectedFiles.map((file) => compressImage(file))
       )
 
       setImages((prev) => [...prev, ...newImages].slice(0, 5))
 
     } catch {
 
-      alert("Rasm yuklashda xatolik yuz berdi!")
+      alert("Rasmlarni yuklashda xatolik yuz berdi!")
 
     } finally {
 
@@ -130,9 +197,15 @@ function Admin() {
 
       window.dispatchEvent(new Event('productsUpdated'))
 
+      return true
+
     } catch {
 
-      alert("Xotira to'ldi! Rasmlarni kichraytirib qayta urinib ko'ring.")
+      alert(
+        "Brauzer xotirasi to'ldi! Eski mahsulotlarni tekshiring yoki rasmlarni kichraytiring."
+      )
+
+      return false
 
     }
 
@@ -165,8 +238,10 @@ function Admin() {
     }
 
     if (images.length > 5) {
+
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       return
+
     }
 
     if (editingId !== null) {
@@ -185,9 +260,14 @@ function Admin() {
 
       )
 
-      saveProducts(updatedProducts)
+      const saved = saveProducts(updatedProducts)
 
-      alert("Mahsulot muvaffaqiyatli o'zgartirildi!")
+      if (saved) {
+
+        alert("Mahsulot muvaffaqiyatli o'zgartirildi!")
+        clearForm()
+
+      }
 
     } else {
 
@@ -199,13 +279,16 @@ function Admin() {
         images
       }
 
-      saveProducts([...products, newProduct])
+      const saved = saveProducts([...products, newProduct])
 
-      alert("Mahsulot muvaffaqiyatli qo'shildi!")
+      if (saved) {
+
+        alert("Mahsulot muvaffaqiyatli qo'shildi!")
+        clearForm()
+
+      }
 
     }
-
-    clearForm()
 
   }
 
@@ -238,7 +321,9 @@ function Admin() {
       (product) => product.id !== id
     )
 
-    saveProducts(updatedProducts)
+    const saved = saveProducts(updatedProducts)
+
+    if (!saved) return
 
     if (editingId === id) {
       clearForm()
@@ -334,15 +419,19 @@ function Admin() {
                 </p>
 
                 {isReadingImages && (
+
                   <p className='text-sm text-orange-800 mt-2'>
-                    Rasmlar yuklanmoqda...
+                    Rasmlar kichraytirilmoqda...
                   </p>
+
                 )}
 
                 {images.length >= 5 && (
+
                   <p className='text-sm text-red-600 mt-2'>
                     5 ta rasm tanlandi. Yana rasm qo‘shish uchun bittasini o‘chiring.
                   </p>
+
                 )}
 
               </div>
@@ -436,9 +525,11 @@ function Admin() {
                 disabled={isReadingImages}
                 className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition disabled:opacity-50'
               >
-                {editingId !== null
-                  ? 'Saqlash'
-                  : '+ Mahsulot qo‘shish'}
+                {isReadingImages
+                  ? 'Rasmlar tayyorlanmoqda...'
+                  : editingId !== null
+                    ? 'Saqlash'
+                    : '+ Mahsulot qo‘shish'}
               </button>
 
               {editingId !== null && (
