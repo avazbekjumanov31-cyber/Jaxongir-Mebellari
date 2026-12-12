@@ -3,7 +3,6 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import {
   FaPhone,
-  FaBagShopping,
   FaCamera,
   FaPaperPlane,
   FaArrowRight
@@ -86,7 +85,7 @@ function Aloqa() {
           {/* HAYDOVCHI */}
           <div className='bg-[#FFFCF7] border border-orange-200 rounded-[30px] p-5 md:p-6 flex flex-col items-center text-center'>
             <div className='bg-amber-400 w-24 h-24 md:w-28 md:h-28 rounded-full flex items-center justify-center'>
-              <FaBagShopping className='text-3xl md:text-4xl text-amber-950' />
+              <FaPhone className='text-3xl md:text-4xl text-amber-950' />
             </div>
 
             <h2 className='text-lg md:text-xl text-stone-700 mt-5 tracking-wider'>
@@ -101,8 +100,8 @@ function Aloqa() {
               href="tel:+998777699496"
               className='bg-amber-950 text-white rounded-full w-full py-3 md:py-4 mt-5 flex items-center justify-center gap-2 md:gap-3 text-sm md:text-base hover:bg-amber-900 transition'
             >
-              <FaBagShopping />
-              Buyurtma berish
+              <FaPhone />
+              Qo‘ng‘iroq qilish
               <FaArrowRight />
             </a>
           </div>

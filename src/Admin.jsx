@@ -1,5 +1,6 @@
 
 import React, { useState } from 'react'
+import { Link } from 'react-router-dom'
 
 // Ruxsat berilgan telefon raqamlari
 const allowedNumbers = [
@@ -10,7 +11,7 @@ const allowedNumbers = [
 
 function Admin() {
 
-  // Kirish holatini saqlash
+  // Kirish holati
   const [phone, setPhone] = useState('')
 
   const [isAllowed, setIsAllowed] = useState(
@@ -47,21 +48,49 @@ function Admin() {
   }
 
   // Rasmlarni tanlash
-  const handleImages = (e) => {
+  const handleImages = async (e) => {
 
     const files = Array.from(e.target.files)
+    const remaining = 5 - images.length
 
-    files.forEach((file) => {
+    if (remaining <= 0) {
+      alert("Maksimum 5 ta rasm qo'shish mumkin!")
+      e.target.value = ''
+      return
+    }
 
-      const reader = new FileReader()
+    if (files.length > remaining) {
+      alert(`Faqat yana ${remaining} ta rasm qo'shishingiz mumkin!`)
+    }
 
-      reader.onloadend = () => {
-        setImages((prev) => [...prev, reader.result])
-      }
+    const selectedFiles = files.slice(0, remaining)
 
-      reader.readAsDataURL(file)
+    const readFile = (file) => {
+      return new Promise((resolve, reject) => {
 
-    })
+        const reader = new FileReader()
+
+        reader.onloadend = () => resolve(reader.result)
+        reader.onerror = () => reject(new Error("Rasm o'qilmadi"))
+
+        reader.readAsDataURL(file)
+
+      })
+    }
+
+    try {
+
+      const newImages = await Promise.all(
+        selectedFiles.map((file) => readFile(file))
+      )
+
+      setImages((prev) => [...prev, ...newImages].slice(0, 5))
+
+    } catch {
+
+      alert("Rasm yuklashda xatolik yuz berdi!")
+
+    }
 
     e.target.value = ''
 
@@ -95,11 +124,21 @@ function Admin() {
   // Mahsulot qo'shish yoki o'zgartirish
   const addProduct = () => {
 
-    if (!name.trim() || !price || Number(price) <= 0 || images.length === 0) {
+    if (
+      !name.trim() ||
+      !price ||
+      Number(price) <= 0 ||
+      images.length === 0
+    ) {
 
       alert("Nom, narx va kamida bitta rasm kiritish shart!")
       return
 
+    }
+
+    if (images.length > 5) {
+      alert("Maksimum 5 ta rasm qo'shish mumkin!")
+      return
     }
 
     if (editingId !== null) {
@@ -149,7 +188,7 @@ function Admin() {
     setName(product.name)
     setPrice(String(product.price))
     setDescription(product.description || '')
-    setImages(product.images || [])
+    setImages((product.images || []).slice(0, 5))
 
     window.scrollTo({
       top: 0,
@@ -183,18 +222,25 @@ function Admin() {
 
   return (
 
-    <section className='min-h-screen bg-[#FFF4E9] p-5'>
+    <section className='min-h-screen bg-[#FFF4E9] p-3 sm:p-5'>
 
       {!isAllowed ? (
 
         // KIRISH OYNASI
-        <div className='max-w-md mx-auto bg-white rounded-3xl p-6 shadow-lg mt-10'>
+        <div className='w-full max-w-md mx-auto bg-white rounded-3xl p-4 sm:p-6 shadow-lg mt-5 sm:mt-10'>
 
-          <h1 className='text-3xl font-bold text-[#4A2112] mb-3'>
+          <Link
+            to='/'
+            className='inline-flex items-center justify-center w-full sm:w-fit bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold mb-6 hover:bg-orange-200 transition'
+          >
+            ← Ortga qaytish
+          </Link>
+
+          <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-3'>
             Admin panel
           </h1>
 
-          <p className='text-[#65402E] mb-6'>
+          <p className='text-sm sm:text-base text-[#65402E] mb-6'>
             Davom etish uchun telefon raqamingizni kiriting.
           </p>
 
@@ -203,13 +249,13 @@ function Admin() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder='+998901234567'
-            className='w-full border border-gray-300 p-4 rounded-xl mb-4 outline-none'
+            className='w-full border border-gray-300 p-3 sm:p-4 rounded-xl mb-4 outline-none focus:border-orange-800'
           />
 
           <button
             type='button'
             onClick={checkPhone}
-            className='w-full bg-[#542817] text-white py-4 rounded-xl text-lg font-semibold'
+            className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition'
           >
             Kirish
           </button>
@@ -218,13 +264,23 @@ function Admin() {
 
       ) : (
 
-        <div className='max-w-3xl mx-auto'>
+        <div className='w-full max-w-3xl mx-auto'>
 
           {/* MAHSULOT FORMASI */}
-          <div className='bg-white rounded-3xl p-6 shadow-lg mb-8'>
+          <div className='w-full bg-white rounded-3xl p-4 sm:p-7 shadow-lg mb-8'>
 
-            <h1 className='text-3xl font-bold text-[#4A2112] mb-6'>
-              {editingId !== null ? 'Mahsulotni o‘zgartirish' : 'Mahsulot qo‘shish'}
+            {/* ORTGA QAYTISH */}
+            <Link
+              to='/'
+              className='inline-flex items-center justify-center w-full sm:w-fit bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold mb-6 hover:bg-orange-200 transition'
+            >
+              ← Ortga qaytish
+            </Link>
+
+            <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-6'>
+              {editingId !== null
+                ? 'Mahsulotni o‘zgartirish'
+                : 'Mahsulot qo‘shish'}
             </h1>
 
             <div className='space-y-5'>
@@ -233,30 +289,35 @@ function Admin() {
               <div>
 
                 <label className='block font-semibold mb-2 text-[#4A2112]'>
-                  Mebel rasmlari
+                  Mebel rasmlari ({images.length}/5)
                 </label>
 
                 <input
                   type='file'
                   accept='image/*'
                   multiple
+                  disabled={images.length >= 5}
                   onChange={handleImages}
-                  className='w-full border p-3 rounded-xl'
+                  className='w-full min-w-0 border p-3 rounded-xl text-sm sm:text-base disabled:bg-gray-100 disabled:cursor-not-allowed'
                 />
+
+                <p className='text-xs sm:text-sm text-gray-500 mt-2'>
+                  Har bir mebel uchun maksimum 5 ta rasm tanlang.
+                </p>
 
               </div>
 
               {/* TANLANGAN RASMLAR */}
-              <div className='grid grid-cols-3 gap-3'>
+              <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
 
                 {images.map((image, index) => (
 
-                  <div key={index} className='relative'>
+                  <div key={index} className='relative min-w-0'>
 
                     <img
                       src={image}
-                      alt='Mebel'
-                      className='w-full h-28 object-contain bg-gray-100 rounded-xl'
+                      alt={`Mebel ${index + 1}`}
+                      className='w-full h-24 sm:h-32 object-contain bg-gray-100 rounded-xl'
                     />
 
                     <button
@@ -266,7 +327,7 @@ function Admin() {
                           prev.filter((_, i) => i !== index)
                         )
                       }
-                      className='absolute top-1 right-1 bg-red-600 text-white rounded-full w-7 h-7'
+                      className='absolute top-1 right-1 bg-red-600 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-red-700'
                     >
                       ×
                     </button>
@@ -289,7 +350,7 @@ function Admin() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder='Masalan: Oshxona mebel'
-                  className='w-full border p-3 rounded-xl'
+                  className='w-full min-w-0 border p-3 sm:p-4 rounded-xl outline-none focus:border-orange-800'
                 />
 
               </div>
@@ -306,7 +367,7 @@ function Admin() {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   placeholder='2600000'
-                  className='w-full border p-3 rounded-xl'
+                  className='w-full min-w-0 border p-3 sm:p-4 rounded-xl outline-none focus:border-orange-800'
                 />
 
               </div>
@@ -323,7 +384,7 @@ function Admin() {
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={"Turi: Laminat\nBo'yi: 210 sm\nMateriali: Laminat"}
                   rows={5}
-                  className='w-full border p-3 rounded-xl'
+                  className='w-full min-w-0 border p-3 sm:p-4 rounded-xl outline-none focus:border-orange-800 resize-y'
                 />
 
               </div>
@@ -332,9 +393,11 @@ function Admin() {
               <button
                 type='button'
                 onClick={addProduct}
-                className='w-full bg-[#542817] text-white py-4 rounded-xl text-lg font-semibold'
+                className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition'
               >
-                {editingId !== null ? 'Saqlash' : '+ Mahsulot qo‘shish'}
+                {editingId !== null
+                  ? 'Saqlash'
+                  : '+ Mahsulot qo‘shish'}
               </button>
 
               {editingId !== null && (
@@ -342,7 +405,7 @@ function Admin() {
                 <button
                   type='button'
                   onClick={clearForm}
-                  className='w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold'
+                  className='w-full bg-gray-200 text-gray-800 py-3 rounded-xl font-semibold hover:bg-gray-300 transition'
                 >
                   Bekor qilish
                 </button>
@@ -354,15 +417,15 @@ function Admin() {
           </div>
 
           {/* MAHSULOTLAR RO'YXATI */}
-          <div className='bg-white rounded-3xl p-6 shadow-lg'>
+          <div className='w-full bg-white rounded-3xl p-4 sm:p-6 shadow-lg'>
 
-            <h2 className='text-2xl font-bold text-[#4A2112] mb-5'>
+            <h2 className='text-xl sm:text-2xl font-bold text-[#4A2112] mb-5'>
               Mahsulotlar ro‘yxati ({products.length})
             </h2>
 
             {products.length === 0 ? (
 
-              <p className='text-gray-500'>
+              <p className='text-sm sm:text-base text-gray-500'>
                 Hozircha mahsulot yo‘q.
               </p>
 
@@ -374,31 +437,35 @@ function Admin() {
 
                   <div
                     key={product.id}
-                    className='border rounded-2xl p-4 flex flex-col sm:flex-row gap-4'
+                    className='border rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row gap-4'
                   >
 
                     <img
                       src={product.images?.[0]}
                       alt={product.name}
-                      className='w-full sm:w-28 h-28 object-contain bg-gray-100 rounded-xl'
+                      className='w-full sm:w-28 h-36 sm:h-28 object-contain bg-gray-100 rounded-xl'
                     />
 
-                    <div className='flex-1'>
+                    <div className='flex-1 min-w-0'>
 
-                      <h3 className='font-bold text-[#4A2112] text-lg'>
+                      <h3 className='font-bold text-[#4A2112] text-base sm:text-lg break-words'>
                         {product.name}
                       </h3>
 
-                      <p className='text-orange-700 font-semibold'>
+                      <p className='text-orange-700 font-semibold mt-1'>
                         {Number(product.price).toLocaleString('uz-UZ')} so‘m
                       </p>
 
-                      <div className='flex flex-wrap gap-2 mt-4'>
+                      <p className='text-sm text-gray-500 mt-1'>
+                        Rasmlar: {product.images?.length || 0}/5
+                      </p>
+
+                      <div className='flex flex-col sm:flex-row flex-wrap gap-2 mt-4'>
 
                         <button
                           type='button'
                           onClick={() => editProduct(product)}
-                          className='bg-blue-600 text-white px-4 py-2 rounded-lg'
+                          className='w-full sm:w-auto bg-blue-600 text-white px-4 py-3 sm:py-2 rounded-lg hover:bg-blue-700 transition'
                         >
                           O‘zgartirish
                         </button>
@@ -406,7 +473,7 @@ function Admin() {
                         <button
                           type='button'
                           onClick={() => deleteProduct(product.id)}
-                          className='bg-red-600 text-white px-4 py-2 rounded-lg'
+                          className='w-full sm:w-auto bg-red-600 text-white px-4 py-3 sm:py-2 rounded-lg hover:bg-red-700 transition'
                         >
                           O‘chirish
                         </button>
