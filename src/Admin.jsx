@@ -23,6 +23,7 @@ function Admin() {
   const [price, setPrice] = useState('')
   const [description, setDescription] = useState('')
   const [images, setImages] = useState([])
+  const [isReadingImages, setIsReadingImages] = useState(false)
 
   // Saqlangan mahsulotlar
   const [products, setProducts] = useState(() => {
@@ -47,10 +48,13 @@ function Admin() {
 
   }
 
-  // Rasmlarni tanlash
+  // Rasmlarni tanlash — maksimal 5 ta
   const handleImages = async (e) => {
 
     const files = Array.from(e.target.files)
+
+    if (files.length === 0) return
+
     const remaining = 5 - images.length
 
     if (remaining <= 0) {
@@ -59,18 +63,29 @@ function Admin() {
       return
     }
 
-    if (files.length > remaining) {
+    // Faqat rasm fayllarini olish
+    const imageFiles = files.filter((file) =>
+      file.type.startsWith('image/')
+    )
+
+    if (imageFiles.length === 0) {
+      alert("Iltimos, faqat rasm fayllarini tanlang!")
+      e.target.value = ''
+      return
+    }
+
+    if (imageFiles.length > remaining) {
       alert(`Faqat yana ${remaining} ta rasm qo'shishingiz mumkin!`)
     }
 
-    const selectedFiles = files.slice(0, remaining)
+    const selectedFiles = imageFiles.slice(0, remaining)
 
     const readFile = (file) => {
       return new Promise((resolve, reject) => {
 
         const reader = new FileReader()
 
-        reader.onloadend = () => resolve(reader.result)
+        reader.onload = () => resolve(reader.result)
         reader.onerror = () => reject(new Error("Rasm o'qilmadi"))
 
         reader.readAsDataURL(file)
@@ -79,6 +94,8 @@ function Admin() {
     }
 
     try {
+
+      setIsReadingImages(true)
 
       const newImages = await Promise.all(
         selectedFiles.map((file) => readFile(file))
@@ -90,23 +107,34 @@ function Admin() {
 
       alert("Rasm yuklashda xatolik yuz berdi!")
 
-    }
+    } finally {
 
-    e.target.value = ''
+      setIsReadingImages(false)
+      e.target.value = ''
+
+    }
 
   }
 
   // Mahsulotlarni saqlash
   const saveProducts = (updatedProducts) => {
 
-    localStorage.setItem(
-      'products',
-      JSON.stringify(updatedProducts)
-    )
+    try {
 
-    setProducts(updatedProducts)
+      localStorage.setItem(
+        'products',
+        JSON.stringify(updatedProducts)
+      )
 
-    window.dispatchEvent(new Event('productsUpdated'))
+      setProducts(updatedProducts)
+
+      window.dispatchEvent(new Event('productsUpdated'))
+
+    } catch {
+
+      alert("Xotira to'ldi! Rasmlarni kichraytirib qayta urinib ko'ring.")
+
+    }
 
   }
 
@@ -296,14 +324,26 @@ function Admin() {
                   type='file'
                   accept='image/*'
                   multiple
-                  disabled={images.length >= 5}
+                  disabled={images.length >= 5 || isReadingImages}
                   onChange={handleImages}
-                  className='w-full min-w-0 border p-3 rounded-xl text-sm sm:text-base disabled:bg-gray-100 disabled:cursor-not-allowed'
+                  className='block w-full max-w-full min-w-0 border border-orange-200 p-3 rounded-xl text-xs sm:text-base bg-orange-50 disabled:bg-gray-100 disabled:cursor-not-allowed file:mr-2 sm:file:mr-4 file:rounded-lg file:border-0 file:bg-orange-200 file:px-3 file:py-2 file:text-[#4A2112] file:font-semibold'
                 />
 
                 <p className='text-xs sm:text-sm text-gray-500 mt-2'>
                   Har bir mebel uchun maksimum 5 ta rasm tanlang.
                 </p>
+
+                {isReadingImages && (
+                  <p className='text-sm text-orange-800 mt-2'>
+                    Rasmlar yuklanmoqda...
+                  </p>
+                )}
+
+                {images.length >= 5 && (
+                  <p className='text-sm text-red-600 mt-2'>
+                    5 ta rasm tanlandi. Yana rasm qo‘shish uchun bittasini o‘chiring.
+                  </p>
+                )}
 
               </div>
 
@@ -317,7 +357,7 @@ function Admin() {
                     <img
                       src={image}
                       alt={`Mebel ${index + 1}`}
-                      className='w-full h-24 sm:h-32 object-contain bg-gray-100 rounded-xl'
+                      className='w-full h-28 sm:h-36 object-contain bg-gray-100 rounded-xl'
                     />
 
                     <button
@@ -327,7 +367,7 @@ function Admin() {
                           prev.filter((_, i) => i !== index)
                         )
                       }
-                      className='absolute top-1 right-1 bg-red-600 text-white rounded-full w-7 h-7 flex items-center justify-center hover:bg-red-700'
+                      className='absolute top-1 right-1 bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center hover:bg-red-700'
                     >
                       ×
                     </button>
@@ -393,7 +433,8 @@ function Admin() {
               <button
                 type='button'
                 onClick={addProduct}
-                className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition'
+                disabled={isReadingImages}
+                className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition disabled:opacity-50'
               >
                 {editingId !== null
                   ? 'Saqlash'
