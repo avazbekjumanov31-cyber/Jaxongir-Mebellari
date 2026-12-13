@@ -37,9 +37,9 @@ function Mebelkatalogi() {
 
     <section className='min-h-screen bg-[#FFF4E9] py-10 px-5'>
 
-      <h1 className='text-3xl font-bold text-[#4A2112] mb-8'>
-        Mebel katalogi
-      </h1>
+      <h1 className='text-3xl font-bold text-[#4A2112] mb-8 text-center'>
+  Mebel katalogi
+</h1>
 
       {products.length === 0 ? (
 
