@@ -346,7 +346,7 @@ function Admin() {
             </h1>
 
             <p className='text-sm sm:text-base text-[#65402E]'>
-              Davom etish uchun 4 xonali parolni kiriting.
+              Davom etish uchun 4 ta raqamli parolni kiriting.
             </p>
           </div>
 
