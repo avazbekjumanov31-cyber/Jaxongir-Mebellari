@@ -5,8 +5,7 @@ import { supabase, ADMIN_UID } from './supabase'
 
 function Admin() {
   const [session, setSession] = useState(null)
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [authChecking, setAuthChecking] = useState(true)
   const [loading, setLoading] = useState(false)
 
   const [products, setProducts] = useState([])
@@ -16,29 +15,52 @@ function Admin() {
   const [images, setImages] = useState([])
   const [editingId, setEditingId] = useState(null)
 
+  // Admin sessiyasini tekshirish
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
+    let active = true
+
+    const checkSession = async () => {
+      const { data, error } = await supabase.auth.getSession()
+
+      if (!active) return
+
       const user = data.session?.user
 
-      if (user?.id === ADMIN_UID) {
+      if (!error && user?.id === ADMIN_UID) {
         setSession(data.session)
-      } else if (user) {
-        supabase.auth.signOut()
+      } else {
+        setSession(null)
+
+        if (user) {
+          await supabase.auth.signOut()
+        }
       }
-    })
+
+      if (active) setAuthChecking(false)
+    }
+
+    checkSession()
 
     const { data: listener } =
       supabase.auth.onAuthStateChange((event, newSession) => {
+        if (!active) return
+
         if (newSession?.user?.id === ADMIN_UID) {
           setSession(newSession)
         } else {
           setSession(null)
         }
+
+        setAuthChecking(false)
       })
 
-    return () => listener.subscription.unsubscribe()
+    return () => {
+      active = false
+      listener.subscription.unsubscribe()
+    }
   }, [])
 
+  // Mahsulotlarni Supabase'dan olish
   const loadProducts = async () => {
     const { data, error } = await supabase
       .from('products')
@@ -54,39 +76,12 @@ function Admin() {
   }
 
   useEffect(() => {
-    if (session) loadProducts()
+    if (session) {
+      loadProducts()
+    }
   }, [session])
 
-  const login = async () => {
-    if (!email.trim() || !password) {
-      alert('Email va parolni kiriting!')
-      return
-    }
-
-    setLoading(true)
-
-    const { data, error } =
-      await supabase.auth.signInWithPassword({
-        email,
-        password
-      })
-
-    setLoading(false)
-
-    if (error) {
-      alert('Kirishda xatolik: ' + error.message)
-      return
-    }
-
-    if (data.user.id !== ADMIN_UID) {
-      await supabase.auth.signOut()
-      alert('Bu hisob admin emas!')
-      return
-    }
-
-    setPassword('')
-  }
-
+  // Rasm hajmini kichraytirish
   const compressImage = (file) => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -140,6 +135,7 @@ function Admin() {
     })
   }
 
+  // Rasmlarni tanlash: maksimum 5 ta
   const handleImages = (e) => {
     const files = Array.from(e.target.files || [])
     const remaining = 5 - images.length
@@ -171,9 +167,12 @@ function Admin() {
     e.target.value = ''
   }
 
+  // Formani tozalash
   const clearForm = () => {
     images.forEach(image => {
-      if (image.file) URL.revokeObjectURL(image.url)
+      if (image.file) {
+        URL.revokeObjectURL(image.url)
+      }
     })
 
     setName('')
@@ -183,6 +182,7 @@ function Admin() {
     setEditingId(null)
   }
 
+  // Rasmlarni Supabase Storage'ga yuklash
   const uploadImages = async () => {
     const urls = []
 
@@ -217,8 +217,14 @@ function Admin() {
     return urls
   }
 
+  // Mahsulot qo‘shish yoki o‘zgartirish
   const addProduct = async () => {
-    if (!name.trim() || !price || Number(price) <= 0 || images.length === 0) {
+    if (
+      !name.trim() ||
+      !price ||
+      Number(price) <= 0 ||
+      images.length === 0
+    ) {
       alert('Nom, to‘g‘ri narx va kamida bitta rasm kiriting!')
       return
     }
@@ -270,6 +276,7 @@ function Admin() {
     }
   }
 
+  // Mahsulotni tahrirlash
   const editProduct = (product) => {
     setEditingId(product.id)
     setName(product.name)
@@ -283,9 +290,13 @@ function Admin() {
       }))
     )
 
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    })
   }
 
+  // Mahsulotni o‘chirish
   const deleteProduct = async (id) => {
     const confirmDelete = window.confirm(
       'Haqiqatan ham mahsulotni o‘chirmoqchimisiz?'
@@ -303,21 +314,32 @@ function Admin() {
       return
     }
 
-    if (editingId === id) clearForm()
+    if (editingId === id) {
+      clearForm()
+    }
 
     alert('Mahsulot o‘chirildi!')
-    loadProducts()
+    await loadProducts()
   }
 
+  // Admin hisobidan chiqish
   const logout = async () => {
     clearForm()
     await supabase.auth.signOut()
+    setSession(null)
   }
 
   return (
     <section className='min-h-screen bg-[#FFF4E9] p-3 sm:p-5'>
 
-      {!session ? (
+      {authChecking ? (
+        <div className='w-full max-w-md mx-auto bg-white rounded-3xl p-7 shadow-lg mt-8 text-center'>
+          <div className='text-4xl mb-3'>🔐</div>
+          <p className='text-[#4A2112] font-semibold'>
+            Tekshirilmoqda...
+          </p>
+        </div>
+      ) : !session ? (
         <div className='w-full max-w-md mx-auto bg-white rounded-3xl p-5 sm:p-7 shadow-lg mt-8'>
 
           <Link
@@ -327,43 +349,18 @@ function Admin() {
             ← Ortga qaytish
           </Link>
 
-          <div className='text-center mb-5'>
-            <div className='text-5xl mb-3'>🔐</div>
-            <h1 className='text-3xl font-bold text-[#4A2112]'>
+          <div className='text-center'>
+            <div className='text-5xl mb-3'>🔒</div>
+
+            <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112]'>
               Admin panel
             </h1>
-            <p className='text-[#65402E] mt-2'>
-              Admin hisobingiz orqali kiring.
+
+            <p className='text-[#65402E] mt-3'>
+              Bu qurilmada admin ruxsati mavjud emas.
             </p>
           </div>
 
-          <input
-            type='email'
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            placeholder='Admin email'
-            className='w-full border p-4 rounded-xl mb-3'
-          />
-
-          <input
-            type='password'
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            onKeyDown={e => {
-              if (e.key === 'Enter') login()
-            }}
-            placeholder='Admin paroli'
-            className='w-full border p-4 rounded-xl mb-4'
-          />
-
-          <button
-            type='button'
-            onClick={login}
-            disabled={loading}
-            className='w-full bg-[#542817] text-white py-4 rounded-xl font-semibold disabled:opacity-50'
-          >
-            {loading ? 'Tekshirilmoqda...' : 'Kirish'}
-          </button>
         </div>
       ) : (
         <div className='w-full max-w-3xl mx-auto'>
@@ -371,6 +368,7 @@ function Admin() {
           <div className='bg-white rounded-3xl p-4 sm:p-7 shadow-lg mb-8'>
 
             <div className='flex flex-col sm:flex-row gap-3 justify-between mb-6'>
+
               <Link
                 to='/'
                 className='bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold text-center'
@@ -385,6 +383,7 @@ function Admin() {
               >
                 🔒 Chiqish
               </button>
+
             </div>
 
             <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-6'>
@@ -408,6 +407,7 @@ function Admin() {
                   onChange={handleImages}
                   className='block w-full border border-orange-200 p-3 rounded-xl bg-orange-50'
                 />
+
                 <p className='text-xs text-gray-500 mt-2'>
                   Har bir mebel uchun maksimum 5 ta rasm.
                 </p>
@@ -416,6 +416,7 @@ function Admin() {
               <div className='grid grid-cols-2 sm:grid-cols-3 gap-3'>
                 {images.map((image, index) => (
                   <div key={index} className='relative'>
+
                     <img
                       src={image.url}
                       alt={`Mebel ${index + 1}`}
@@ -425,7 +426,10 @@ function Admin() {
                     <button
                       type='button'
                       onClick={() => {
-                        if (image.file) URL.revokeObjectURL(image.url)
+                        if (image.file) {
+                          URL.revokeObjectURL(image.url)
+                        }
+
                         setImages(prev =>
                           prev.filter((_, i) => i !== index)
                         )
@@ -434,6 +438,7 @@ function Admin() {
                     >
                       ×
                     </button>
+
                   </div>
                 ))}
               </div>
@@ -442,6 +447,7 @@ function Admin() {
                 <label className='block font-semibold mb-2 text-[#4A2112]'>
                   Mebel nomi
                 </label>
+
                 <input
                   type='text'
                   value={name}
@@ -455,6 +461,7 @@ function Admin() {
                 <label className='block font-semibold mb-2 text-[#4A2112]'>
                   Narxi (so‘m)
                 </label>
+
                 <input
                   type='number'
                   value={price}
@@ -468,6 +475,7 @@ function Admin() {
                 <label className='block font-semibold mb-2 text-[#4A2112]'>
                   Mebel haqida ma'lumot
                 </label>
+
                 <textarea
                   value={description}
                   onChange={e => setDescription(e.target.value)}
@@ -499,23 +507,29 @@ function Admin() {
                   Bekor qilish
                 </button>
               )}
+
             </div>
           </div>
 
           <div className='bg-white rounded-3xl p-4 sm:p-6 shadow-lg'>
+
             <h2 className='text-2xl font-bold text-[#4A2112] mb-5'>
               Mahsulotlar ro‘yxati ({products.length})
             </h2>
 
             {products.length === 0 ? (
-              <p className='text-gray-500'>Hozircha mahsulot yo‘q.</p>
+              <p className='text-gray-500'>
+                Hozircha mahsulot yo‘q.
+              </p>
             ) : (
               <div className='space-y-4'>
+
                 {products.map(product => (
                   <div
                     key={product.id}
                     className='border rounded-2xl p-4 flex flex-col sm:flex-row gap-4'
                   >
+
                     <img
                       src={product.images?.[0]}
                       alt={product.name}
@@ -523,6 +537,7 @@ function Admin() {
                     />
 
                     <div className='flex-1 min-w-0'>
+
                       <h3 className='font-bold text-[#4A2112] text-lg'>
                         {product.name}
                       </h3>
@@ -536,6 +551,7 @@ function Admin() {
                       </p>
 
                       <div className='flex flex-col sm:flex-row gap-2 mt-4'>
+
                         <button
                           type='button'
                           onClick={() => editProduct(product)}
@@ -551,15 +567,19 @@ function Admin() {
                         >
                           O‘chirish
                         </button>
+
                       </div>
                     </div>
                   </div>
                 ))}
+
               </div>
             )}
+
           </div>
         </div>
       )}
+
     </section>
   )
 }
