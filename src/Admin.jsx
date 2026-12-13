@@ -2,17 +2,13 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-// Ruxsat berilgan telefon raqamlari
-const allowedNumbers = [
-  "+998932982785",
-  "+998990168806",
-  "+998777699496"
-]
+// Admin paroli
+const ADMIN_PASSWORD = "8806"
 
 function Admin() {
 
   // Kirish holati
-  const [phone, setPhone] = useState('')
+  const [password, setPassword] = useState('')
 
   const [isAllowed, setIsAllowed] = useState(
     localStorage.getItem('adminAllowed') === 'true'
@@ -36,23 +32,25 @@ function Admin() {
 
   const [editingId, setEditingId] = useState(null)
 
-  // Telefonni tekshirish
-  const checkPhone = () => {
+  // Parolni tekshirish
+  const checkPassword = () => {
 
-    if (allowedNumbers.includes(phone.trim())) {
+    if (password === ADMIN_PASSWORD) {
 
       localStorage.setItem('adminAllowed', 'true')
       setIsAllowed(true)
+      setPassword('')
 
     } else {
 
-      alert("Sizga karta qo'shishga ruxsat yo'q!")
+      alert("Parol noto'g'ri!")
+      setPassword('')
 
     }
 
   }
 
-  // Rasmni kichraytirish
+  // Rasmlarni kichraytirish
   const compressImage = (file) => {
 
     return new Promise((resolve, reject) => {
@@ -66,22 +64,17 @@ function Admin() {
         img.onload = () => {
 
           const canvas = document.createElement('canvas')
-
           const maxSize = 1000
 
           let width = img.width
           let height = img.height
 
           if (width > height && width > maxSize) {
-
             height = (height * maxSize) / width
             width = maxSize
-
           } else if (height > maxSize) {
-
             width = (width * maxSize) / height
             height = maxSize
-
           }
 
           canvas.width = width
@@ -133,11 +126,9 @@ function Admin() {
     const remaining = 5 - images.length
 
     if (remaining <= 0) {
-
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       e.target.value = ''
       return
-
     }
 
     const imageFiles = files.filter((file) =>
@@ -145,17 +136,13 @@ function Admin() {
     )
 
     if (imageFiles.length === 0) {
-
       alert("Iltimos, faqat rasm fayllarini tanlang!")
       e.target.value = ''
       return
-
     }
 
     if (imageFiles.length > remaining) {
-
       alert(`Faqat yana ${remaining} ta rasm qo'shishingiz mumkin!`)
-
     }
 
     const selectedFiles = imageFiles.slice(0, remaining)
@@ -238,10 +225,8 @@ function Admin() {
     }
 
     if (images.length > 5) {
-
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       return
-
     }
 
     if (editingId !== null) {
@@ -263,10 +248,8 @@ function Admin() {
       const saved = saveProducts(updatedProducts)
 
       if (saved) {
-
         alert("Mahsulot muvaffaqiyatli o'zgartirildi!")
         clearForm()
-
       }
 
     } else {
@@ -282,10 +265,8 @@ function Admin() {
       const saved = saveProducts([...products, newProduct])
 
       if (saved) {
-
         alert("Mahsulot muvaffaqiyatli qo'shildi!")
         clearForm()
-
       }
 
     }
@@ -354,20 +335,27 @@ function Admin() {
           </h1>
 
           <p className='text-sm sm:text-base text-[#65402E] mb-6'>
-            Davom etish uchun telefon raqamingizni kiriting.
+            Admin panelga kirish uchun 4 xonali parolni kiriting.
           </p>
 
           <input
-            type='tel'
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder='+998901234567'
+            type='password'
+            inputMode='numeric'
+            maxLength={4}
+            value={password}
+            onChange={(e) =>
+              setPassword(e.target.value.replace(/\D/g, ''))
+            }
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') checkPassword()
+            }}
+            placeholder='4 xonali parol'
             className='w-full border border-gray-300 p-3 sm:p-4 rounded-xl mb-4 outline-none focus:border-orange-800'
           />
 
           <button
             type='button'
-            onClick={checkPhone}
+            onClick={checkPassword}
             className='w-full bg-[#542817] text-white py-3 sm:py-4 rounded-xl text-base sm:text-lg font-semibold hover:bg-[#713921] transition'
           >
             Kirish
@@ -382,7 +370,6 @@ function Admin() {
           {/* MAHSULOT FORMASI */}
           <div className='w-full bg-white rounded-3xl p-4 sm:p-7 shadow-lg mb-8'>
 
-            {/* ORTGA QAYTISH */}
             <Link
               to='/'
               className='inline-flex items-center justify-center w-full sm:w-fit bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold mb-6 hover:bg-orange-200 transition'
@@ -419,19 +406,15 @@ function Admin() {
                 </p>
 
                 {isReadingImages && (
-
                   <p className='text-sm text-orange-800 mt-2'>
                     Rasmlar kichraytirilmoqda...
                   </p>
-
                 )}
 
                 {images.length >= 5 && (
-
                   <p className='text-sm text-red-600 mt-2'>
                     5 ta rasm tanlandi. Yana rasm qo‘shish uchun bittasini o‘chiring.
                   </p>
-
                 )}
 
               </div>
@@ -533,7 +516,6 @@ function Admin() {
               </button>
 
               {editingId !== null && (
-
                 <button
                   type='button'
                   onClick={clearForm}
@@ -541,7 +523,6 @@ function Admin() {
                 >
                   Bekor qilish
                 </button>
-
               )}
 
             </div>
