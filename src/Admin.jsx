@@ -2,17 +2,14 @@
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-// Admin paroli
+// ADMIN PAROLI
 const ADMIN_PASSWORD = "8806"
 
 function Admin() {
 
-  // Kirish holati
+  // Kirish holati — har safar parol so'raladi
   const [password, setPassword] = useState('')
-
-  const [isAllowed, setIsAllowed] = useState(
-    localStorage.getItem('adminAllowed') === 'true'
-  )
+  const [isAllowed, setIsAllowed] = useState(false)
 
   // Mahsulot ma'lumotlari
   const [name, setName] = useState('')
@@ -32,12 +29,11 @@ function Admin() {
 
   const [editingId, setEditingId] = useState(null)
 
-  // Parolni tekshirish
+  // PAROLNI TEKSHIRISH
   const checkPassword = () => {
 
     if (password === ADMIN_PASSWORD) {
 
-      localStorage.setItem('adminAllowed', 'true')
       setIsAllowed(true)
       setPassword('')
 
@@ -50,7 +46,7 @@ function Admin() {
 
   }
 
-  // Rasmlarni kichraytirish
+  // RASMNI KICHRAYTIRISH
   const compressImage = (file) => {
 
     return new Promise((resolve, reject) => {
@@ -116,7 +112,7 @@ function Admin() {
 
   }
 
-  // Rasmlarni tanlash — maksimal 5 ta
+  // RASMLARNI TANLASH — MAKSIMAL 5 TA
   const handleImages = async (e) => {
 
     const files = Array.from(e.target.files)
@@ -126,9 +122,11 @@ function Admin() {
     const remaining = 5 - images.length
 
     if (remaining <= 0) {
+
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       e.target.value = ''
       return
+
     }
 
     const imageFiles = files.filter((file) =>
@@ -136,13 +134,17 @@ function Admin() {
     )
 
     if (imageFiles.length === 0) {
+
       alert("Iltimos, faqat rasm fayllarini tanlang!")
       e.target.value = ''
       return
+
     }
 
     if (imageFiles.length > remaining) {
+
       alert(`Faqat yana ${remaining} ta rasm qo'shishingiz mumkin!`)
+
     }
 
     const selectedFiles = imageFiles.slice(0, remaining)
@@ -170,7 +172,7 @@ function Admin() {
 
   }
 
-  // Mahsulotlarni saqlash
+  // MAHSULOTLARNI SAQLASH
   const saveProducts = (updatedProducts) => {
 
     try {
@@ -198,7 +200,7 @@ function Admin() {
 
   }
 
-  // Formani tozalash
+  // FORMNI TOZALASH
   const clearForm = () => {
 
     setName('')
@@ -209,7 +211,7 @@ function Admin() {
 
   }
 
-  // Mahsulot qo'shish yoki o'zgartirish
+  // MAHSULOT QO'SHISH YOKI O'ZGARTIRISH
   const addProduct = () => {
 
     if (
@@ -225,8 +227,10 @@ function Admin() {
     }
 
     if (images.length > 5) {
+
       alert("Maksimum 5 ta rasm qo'shish mumkin!")
       return
+
     }
 
     if (editingId !== null) {
@@ -248,8 +252,10 @@ function Admin() {
       const saved = saveProducts(updatedProducts)
 
       if (saved) {
+
         alert("Mahsulot muvaffaqiyatli o'zgartirildi!")
         clearForm()
+
       }
 
     } else {
@@ -265,15 +271,17 @@ function Admin() {
       const saved = saveProducts([...products, newProduct])
 
       if (saved) {
+
         alert("Mahsulot muvaffaqiyatli qo'shildi!")
         clearForm()
+
       }
 
     }
 
   }
 
-  // Mahsulotni tahrirlash
+  // MAHSULOTNI TAHRIRLASH
   const editProduct = (product) => {
 
     setEditingId(product.id)
@@ -289,7 +297,7 @@ function Admin() {
 
   }
 
-  // Mahsulotni o'chirish
+  // MAHSULOTNI O'CHIRISH
   const deleteProduct = (id) => {
 
     const confirmDelete = window.confirm(
@@ -330,13 +338,17 @@ function Admin() {
             ← Ortga qaytish
           </Link>
 
-          <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-3'>
-            Admin panel
-          </h1>
+          <div className='text-center mb-5'>
+            <div className='text-5xl mb-3'>🔐</div>
 
-          <p className='text-sm sm:text-base text-[#65402E] mb-6'>
-            Admin panelga kirish uchun 4 xonali parolni kiriting.
-          </p>
+            <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-3'>
+              Admin panel
+            </h1>
+
+            <p className='text-sm sm:text-base text-[#65402E]'>
+              Davom etish uchun 4 xonali parolni kiriting.
+            </p>
+          </div>
 
           <input
             type='password'
@@ -350,7 +362,7 @@ function Admin() {
               if (e.key === 'Enter') checkPassword()
             }}
             placeholder='4 xonali parol'
-            className='w-full border border-gray-300 p-3 sm:p-4 rounded-xl mb-4 outline-none focus:border-orange-800'
+            className='w-full border border-gray-300 p-3 sm:p-4 rounded-xl mb-4 outline-none focus:border-orange-800 text-center text-xl tracking-[8px]'
           />
 
           <button
@@ -370,12 +382,27 @@ function Admin() {
           {/* MAHSULOT FORMASI */}
           <div className='w-full bg-white rounded-3xl p-4 sm:p-7 shadow-lg mb-8'>
 
-            <Link
-              to='/'
-              className='inline-flex items-center justify-center w-full sm:w-fit bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold mb-6 hover:bg-orange-200 transition'
-            >
-              ← Ortga qaytish
-            </Link>
+            <div className='flex flex-col sm:flex-row sm:justify-between gap-3 mb-6'>
+
+              <Link
+                to='/'
+                className='inline-flex items-center justify-center bg-orange-100 text-[#4A2112] px-5 py-3 rounded-xl font-semibold hover:bg-orange-200 transition'
+              >
+                ← Ortga qaytish
+              </Link>
+
+              <button
+                type='button'
+                onClick={() => {
+                  setIsAllowed(false)
+                  clearForm()
+                }}
+                className='bg-red-100 text-red-700 px-5 py-3 rounded-xl font-semibold hover:bg-red-200 transition'
+              >
+                🔒 Chiqish
+              </button>
+
+            </div>
 
             <h1 className='text-2xl sm:text-3xl font-bold text-[#4A2112] mb-6'>
               {editingId !== null
@@ -516,6 +543,7 @@ function Admin() {
               </button>
 
               {editingId !== null && (
+
                 <button
                   type='button'
                   onClick={clearForm}
@@ -523,6 +551,7 @@ function Admin() {
                 >
                   Bekor qilish
                 </button>
+
               )}
 
             </div>
